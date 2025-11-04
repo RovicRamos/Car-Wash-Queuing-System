@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rovic's Car Wash</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom styles for tabs */
+        .tab-button {
+            @apply px-4 py-2 font-medium text-white rounded-t-lg transition-colors duration-200;
+        }
+        .tab-button.active {
+            @apply text-blue-400 bg-gray-800 border-b-2 border-blue-400;
+        }
+        .tab-content {
+            @apply hidden p-4 bg-gray-800 rounded-b-lg shadow;
+        }
+        .tab-content.active {
+            @apply block;
+        }
+        /* Simple spinner */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #09f;
+            animation: spin 1s ease infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900">
+
+    <div id="loading-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="alert-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-lg shadow-xl p-6 max-w-sm w-full">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="alert-title" class="text-lg font-medium text-gray-900">Notification</h3>
+                <button id="alert-close-btn" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <p id="alert-message" class="text-gray-700"></p>
+            <button id="alert-ok-btn" class="mt-6 w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                OK
+            </button>
+        </div>
+    </div>
+
+    <div id="auth-container" class="relative min-h-screen flex items-center justify-center bg-cover bg-center" style="background-image: url('https://mir-s3-cdn-cf.behance.net/project_modules/fs/d7c102124147745.60fe6cf493251.jpg');">
+        <div class="absolute inset-0 bg-black opacity-50"></div>
+        
+        <div class="relative max-w-md w-full p-6 z-10">
+            
+            <div id="login-page">
+                <div class="bg-gray-800 bg-opacity-95 p-8 rounded-lg shadow-xl text-center backdrop-blur-sm">
+                    <h1 class="text-3xl font-bold text-blue-400 mb-2">Rovic's Car Wash</h1>
+                    <p class="text-gray-300 mb-6">Welcome back! Please sign in.</p>
+                    <form id="login-form">
+                        <div class="mb-4">
+                            <input type="email" id="login-email" placeholder="Email" class="w-full px-4 py-2 border-gray-600 bg-gray-700 rounded-lg text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div class="mb-6">
+                            <input type="password" id="login-password" placeholder="Password" class="w-full px-4 py-2 border-gray-600 bg-gray-700 rounded-lg text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">Sign In</button>
+                    </form>
+                    <p class="mt-6 text-sm text-gray-300">
+                        Don't have an account? 
+                        <button id="show-signup-btn" class="text-blue-400 hover:underline font-medium">Sign Up</button>
+                    </p>
+                </div>
+            </div>
+
+            <div id="signup-page" class="hidden">
+                <div class="bg-gray-800 bg-opacity-95 p-8 rounded-lg shadow-xl text-center backdrop-blur-sm">
+                    <h1 class="text-3xl font-bold text-blue-400 mb-2">Create Account</h1>
+                    <p class="text-gray-300 mb-6">Join Rovic's Car Wash today!</p>
+                    <form id="signup-form">
+                        <div class="mb-4">
+                            <input type="text" id="signup-name" placeholder="Full Name" class="w-full px-4 py-2 border-gray-600 bg-gray-700 rounded-lg text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div class="mb-4">
+                            <input type="email" id="signup-email" placeholder="Email" class="w-full px-4 py-2 border-gray-600 bg-gray-700 rounded-lg text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div class="mb-6">
+                            <input type="password" id="signup-password" placeholder="Password (min. 6 characters)" class="w-full px-4 py-2 border-gray-600 bg-gray-700 rounded-lg text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">Sign Up</button>
+                    </form>
+                    <p class="mt-6 text-sm text-gray-300">
+                        Already have an account? 
+                        <button id="show-login-btn" class="text-blue-400 hover:underline font-medium">Sign In</button>
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="app-container" class="hidden">
+        <header class="bg-gray-800 shadow-md">
+            <nav class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="car-wash" class="h-8 w-8 text-blue-400"></i>
+                    <span class="text-2xl font-bold text-blue-400">Rovic's Car Wash</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="user-email-display" class="text-gray-300 text-sm hidden sm:block"></span>
+                    <span id="user-role-display" class="px-3 py-1 text-xs font-medium rounded-full bg-blue-900 text-blue-200"></span>
+                    <button id="logout-btn" class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-600 transition-colors">Logout</button>
+                </div>
+            </nav>
+        </header>
+
+        <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <div id="customer-view" class="hidden">
+                <div class="bg-gray-700 rounded-lg">
+                    <nav class="flex border-b border-gray-600">
+                        <button class="tab-button active" data-tab="book-service-tab">Book a Service</button>
+                        <button class="tab-button" data-tab="queue-display-tab">Live Queue</button>
+                        <button class="tab-button" data-tab="booking-history-tab">My History</button>
+                    </nav>
+                </div>
+
+                <div id="book-service-tab" class="tab-content active">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-100">Our Services</h2>
+                    <form id="booking-form">
+                        <div id="service-selection-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                            <p class="text-gray-400">Loading services...</p>
+                        </div>
+                        <div class="mb-4">
+                            <label for="booking-notes" class="block text-sm font-medium text-gray-300 mb-1">Notes (optional)</label>
+                            <textarea id="booking-notes" rows="3" class="w-full max-w-lg px-4 py-2 border-gray-600 bg-gray-700 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., 'White Toyota Fortuner, Plate ABC 123'"></textarea>
+                        </div>
+                        <button type="submit" class="bg-green-600 text-white py-2 px-6 rounded-lg hover:bg-green-700 transition-colors">Book Now</button>
+                    </form>
+                </div>
+
+                <div id="queue-display-tab" class="tab-content">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-100">Live Queue</h2>
+                    <div id="queue-list-container" class="space-y-4">
+                        <p id="queue-loading-msg" class="text-gray-400">Loading live queue...</p>
+                    </div>
+                </div>
+
+                <div id="booking-history-tab" class="tab-content">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-100">My Booking History</h2>
+                    <div id="history-list-container" class="space-y-4">
+                        <p id="history-loading-msg" class="text-gray-400">Loading booking history...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-view" class="hidden">
+                <div class="bg-gray-700 rounded-lg">
+                    <nav class="flex flex-wrap border-b border-gray-600">
+                        <button class="tab-button active" data-tab="admin-dashboard-tab">Dashboard</button>
+                        <button class="tab-button" data-tab="admin-queue-mgmt-tab">Queue Management</button>
+                        <button class="tab-button" data-tab="admin-services-mgmt-tab">Service Management</button>
+                        <button class="tab-button" data-tab="admin-reports-tab">Reports</button>
+                    </nav>
+                </div>
+
+                <div id="admin-dashboard-tab" class="tab-content active">
+                    <h2 class="text-2xl font-semibold mb-6 text-gray-100">Admin Dashboard</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="relative bg-gradient-to-br from-yellow-100 to-yellow-200 p-6 rounded-lg shadow-lg overflow-hidden">
+                            <i data-lucide="clock" class="absolute -right-4 -bottom-4 h-24 w-24 text-yellow-400 opacity-50"></i>
+                            <h3 class="text-yellow-800 font-medium">Pending Bookings</h3>
+                            <p id="stats-pending" class="text-4xl font-bold text-yellow-700">0</p>
+                        </div>
+                        <div class="relative bg-gradient-to-br from-blue-100 to-blue-200 p-6 rounded-lg shadow-lg overflow-hidden">
+                            <i data-lucide="spray-can" class="absolute -right-4 -bottom-4 h-24 w-24 text-blue-400 opacity-50"></i>
+                            <h3 class="text-blue-800 font-medium">In-Progress Washes</h3>
+                            <p id="stats-in-progress" class="text-4xl font-bold text-blue-700">0</p>
+                        </div>
+                        <div class="relative bg-gradient-to-br from-green-100 to-green-200 p-6 rounded-lg shadow-lg overflow-hidden">
+                            <i data-lucide="check-check" class="absolute -right-4 -bottom-4 h-24 w-24 text-green-400 opacity-50"></i>
+                            <h3 class="text-green-800 font-medium">Completed Today</h3>
+                            <p id="stats-completed-today" class="text-4xl font-bold text-green-700">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="admin-queue-mgmt-tab" class="tab-content">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-100">Queue Management</h2>
+                    <div id="admin-queue-list-container" class="space-y-4">
+                        <p id="admin-queue-loading-msg" class="text-gray-400">Loading queue...</p>
+                    </div>
+                </div>
+
+                <div id="admin-services-mgmt-tab" class="tab-content">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-1">
+                            <h2 class="text-2xl font-semibold mb-4 text-gray-100" id="service-form-title">Add New Service</h2>
+                            <form id="service-form" class="bg-gray-700 p-6 rounded-lg shadow-md space-y-4">
+                                <input type="hidden" id="service-id">
+                                <div>
+                                    <label for="service-name" class="block text-sm font-medium text-gray-300">Service Name</label>
+                                    <input type="text" id="service-name" class="mt-1 w-full px-4 py-2 border-gray-500 bg-gray-600 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                </div>
+                                <div>
+                                    <label for="service-price" class="block text-sm font-medium text-gray-300">Price (PHP)</label>
+                                    <input type="number" id="service-price" min="0" step="0.01" class="mt-1 w-full px-4 py-2 border-gray-500 bg-gray-600 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between items-center">
+                                        <label for="service-description" class="block text-sm font-medium text-gray-300">Description</label>
+                                        <button type="button" id="generate-desc-btn" class="text-xs text-blue-400 hover:text-blue-300 font-medium flex items-center space-x-1">
+                                            <i data-lucide="sparkles" class="w-3 h-3"></i>
+                                            <span>Generate with AI</span>
+                                        </button>
+                                    </div>
+                                    <textarea id="service-description" rows="3" class="mt-1 w-full px-4 py-2 border-gray-500 bg-gray-600 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">Save Service</button>
+                                    <button type="button" id="service-form-cancel" class="flex-1 bg-gray-500 text-gray-100 py-2 px-4 rounded-lg hover:bg-gray-600 transition-colors hidden">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="lg:col-span-2">
+                            <h2 class="text-2xl font-semibold mb-4 text-gray-100">Current Services</h2>
+                            <div id="service-list-container" class="space-y-3">
+                                <p id="service-list-loading-msg" class="text-gray-400">Loading services...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="admin-reports-tab" class="tab-content">
+                    <h2 class="text-2xl font-semibold mb-6 text-gray-100">Basic Reports</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-gray-700 p-6 rounded-lg shadow-md">
+                            <h3 class="text-gray-400 font-medium">Total Revenue (Today)</h3>
+                            <p id="report-total-revenue" class="text-4xl font-bold text-green-500">₱0.00</p>
+                        </div>
+                        <div class="bg-gray-700 p-6 rounded-lg shadow-md">
+                            <h3 class="text-gray-400 font-medium">Total Washes (Today)</h3>
+                            <p id="report-total-washes" class="text-4xl font-bold text-blue-500">0</g>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-xl font-semibold mb-4 text-gray-100">Staff Performance (Today's Completed Washes)</h3>
+                    <div id="report-staff-performance" class="bg-gray-700 p-4 rounded-lg shadow-md">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-600">
+                                <thead class="bg-gray-600">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Staff Name</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Washes Completed</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staff-performance-table-body" class="bg-gray-700 divide-y divide-gray-600">
+                                    <tr><td colspan="2" class="px-6 py-4 text-gray-400">No data available.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-8 mb-4 text-gray-100">Today's Completed Bookings</h3>
+                    <div id="report-completed-bookings" class="bg-gray-700 p-4 rounded-lg shadow-md">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-600">
+                                <thead class="bg-gray-600">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Time</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Service</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Price</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Staff</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="completed-bookings-table-body" class="bg-gray-700 divide-y divide-gray-600">
+                                    <tr><td colspan="4" class="px-6 py-4 text-gray-400">No completed bookings today.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script type="module">
+        // --- GLOBAL STATE ---
+        let currentUserId = null;
+        let currentUserRole = null;
+        let currentUserEmail = null;
+        
+        // Polling intervals for pseudo-real-time updates
+        let queuePollInterval = null;
+        let adminQueuePollInterval = null;
+        
+        // Define API endpoints
+        const API_BASE_URL = 'api/'; // Assumes an 'api' folder in the same directory
+
+        // --- DOM ELEMENT REFERENCES ---
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const alertModal = document.getElementById('alert-modal');
+        const alertTitle = document.getElementById('alert-title');
+        const alertMessage = document.getElementById('alert-message');
+        const alertCloseBtn = document.getElementById('alert-close-btn');
+        const alertOkBtn = document.getElementById('alert-ok-btn');
+
+        const authContainer = document.getElementById('auth-container');
+        const loginPage = document.getElementById('login-page');
+        const signupPage = document.getElementById('signup-page');
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        const showSignupBtn = document.getElementById('show-signup-btn');
+        const showLoginBtn = document.getElementById('show-login-btn');
+
+        const appContainer = document.getElementById('app-container');
+        const userEmailDisplay = document.getElementById('user-email-display');
+        const userRoleDisplay = document.getElementById('user-role-display');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        const customerView = document.getElementById('customer-view');
+        const adminView = document.getElementById('admin-view');
+        
+        // Customer View Elements
+        const serviceSelectionList = document.getElementById('service-selection-list');
+        const bookingForm = document.getElementById('booking-form');
+        const queueListContainer = document.getElementById('queue-list-container');
+        const queueLoadingMsg = document.getElementById('queue-loading-msg');
+        const historyListContainer = document.getElementById('history-list-container');
+        const historyLoadingMsg = document.getElementById('history-loading-msg');
+
+        // Admin View Elements
+        const statsPending = document.getElementById('stats-pending');
+        const statsInProgress = document.getElementById('stats-in-progress');
+        const statsCompletedToday = document.getElementById('stats-completed-today');
+        const adminQueueListContainer = document.getElementById('admin-queue-list-container');
+        const adminQueueLoadingMsg = document.getElementById('admin-queue-loading-msg');
+        const serviceForm = document.getElementById('service-form');
+        const serviceFormTitle = document.getElementById('service-form-title');
+        const serviceIdInput = document.getElementById('service-id');
+        const serviceNameInput = document.getElementById('service-name');
+        const servicePriceInput = document.getElementById('service-price');
+        const serviceDescriptionInput = document.getElementById('service-description');
+        const serviceFormCancelBtn = document.getElementById('service-form-cancel');
+        const serviceListContainer = document.getElementById('service-list-container');
+        const serviceListLoadingMsg = document.getElementById('service-list-loading-msg');
+        const generateDescBtn = document.getElementById('generate-desc-btn');
+
+        // Admin Reports
+        const reportTotalRevenue = document.getElementById('report-total-revenue');
+        const reportTotalWashes = document.getElementById('report-total-washes');
+        const staffPerformanceTableBody = document.getElementById('staff-performance-table-body');
+        const completedBookingsTableBody = document.getElementById('completed-bookings-table-body');
+
+        // --- UTILITY FUNCTIONS ---
+
+        const showLoading = (show) => {
+            loadingOverlay.classList.toggle('hidden', !show);
+        };
+
+        const showAlert = (message, title = 'Notification') => {
+            alertTitle.textContent = title;
+            alertMessage.textContent = message;
+            alertModal.classList.remove('hidden');
+        };
+
+        const hideAlert = () => {
+            alertModal.classList.add('hidden');
+        };
+
+        // Close alert modal
+        alertCloseBtn.onclick = hideAlert;
+        alertOkBtn.onclick = hideAlert;
+
+        // Switch between major pages (auth vs app)
+        const showPage = (page) => {
+            authContainer.classList.add('hidden');
+            appContainer.classList.add('hidden');
+            if (page === 'auth') {
+                authContainer.classList.remove('hidden');
+            } else if (page === 'app') {
+                appContainer.classList.remove('hidden');
+            }
+        };
+
+        // Switch between login/signup forms
+        const showAuthForm = (form) => {
+            loginPage.classList.add('hidden');
+            signupPage.classList.add('hidden');
+            if (form === 'login') {
+                loginPage.classList.remove('hidden');
+            } else if (form === 'signup') {
+                signupPage.classList.remove('hidden');
+            }
+        };
+
+        showSignupBtn.onclick = () => showAuthForm('signup');
+        showLoginBtn.onclick = () => showAuthForm('login');
+
+        // Switch tabs
+        const setupTabs = (container) => {
+            const tabButtons = container.querySelectorAll('.tab-button');
+            const tabContents = container.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabId = button.dataset.tab;
+
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    tabContents.forEach(content => {
+                        content.classList.toggle('active', content.id === tabId);
+                    });
+
+                    // Reload data for specific admin tabs when clicked
+                    if (container === adminView) {
+                        if (tabId === 'admin-dashboard-tab') loadAdminDashboard();
+                        if (tabId === 'admin-reports-tab') loadAdminReports();
+                    }
+                    // Reload data for specific customer tabs
+                    if (container === customerView) {
+                        if (tabId === 'book-service-tab') loadServicesForBooking();
+                        if (tabId === 'queue-display-tab') loadQueue();
+                        if (tabId === 'booking-history-tab') loadBookingHistory();
+                    }
+                });
+            });
+        };
+
+        // Helper to format currency
+        const formatCurrency = (amount) => {
+            return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(amount);
+        };
+
+        // Helper to format timestamps (from MySQL string)
+        const formatTimestamp = (timestampString) => {
+            if (!timestampString) return 'N/A';
+            const date = new Date(timestampString);
+            return date.toLocaleString('en-US', {
+                dateStyle: 'short',
+                timeStyle: 'short'
+            });
+        };
+        
+        // --- API HELPER FUNCTION ---
+        
+        /**
+         * A generic function to handle fetch requests to our PHP API.
+         * @param {string} endpoint The PHP file to call (e.g., 'login.php')
+         * @param {string} method 'GET', 'POST', 'PUT', 'DELETE'
+         * @param {object} [body=null] The data to send (will be JSON.stringify'd)
+         * @returns {Promise<object>} The JSON response data
+         */
+        const apiRequest = async (endpoint, method = 'GET', body = null) => {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                }
+            };
+
+            if (body && method !== 'GET') {
+                options.body = JSON.stringify(body);
+            }
+
+            try {
+                const response = await fetch(API_BASE_URL + endpoint, options);
+
+                if (!response.ok) {
+                    let errorData;
+                    try {
+                        errorData = await response.json();
+                    } catch (e) {
+                        errorData = { message: 'An unknown error occurred.', status: response.status };
+                    }
+                    
+                    console.error('API Error:', errorData);
+                    throw new Error(errorData.message || 'Network response was not ok');
+                }
+                
+                // Check for empty response (e.g., from logout)
+                const text = await response.text();
+                if (!text) {
+                    return { status: 'success', data: {} };
+                }
+
+                return JSON.parse(text); // Assumes all valid responses are JSON
+
+            } catch (error) {
+                console.error('Fetch Error:', error);
+                throw error; // Re-throw to be caught by the calling function
+            }
+        };
+
+        // --- AUTHENTICATION ---
+
+        // Check if a user session exists on page load
+        const checkSession = async () => {
+            showLoading(true);
+            try {
+                const response = await apiRequest('check_session.php');
+                if (response.status === 'success' && response.data.loggedIn) {
+                    setupApp(response.data.user);
+                } else {
+                    showPage('auth');
+                    showAuthForm('login');
+                }
+            } catch (error) {
+                showAlert(`Session check failed: ${error.message}`, "Error");
+                showPage('auth');
+                showAuthForm('login');
+            }
+            showLoading(false);
+        };
+        
+        // Setup the app state after successful login/session check
+        const setupApp = (user) => {
+            currentUserId = user.id;
+            currentUserRole = user.role;
+            currentUserEmail = user.email;
+            
+            userEmailDisplay.textContent = currentUserEmail;
+            userRoleDisplay.textContent = currentUserRole;
+            
+            showAppView(currentUserRole); // Show the correct app view
+            showPage('app');
+        };
+
+        // Login Handler
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading(true);
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            try {
+                const response = await apiRequest('login.php', 'POST', { email, password });
+                if (response.status === 'success') {
+                    setupApp(response.data.user);
+                }
+            } catch (error) {
+                showAlert(`Login Failed: ${error.message}`, "Error");
+            }
+            showLoading(false);
+        });
+
+        // Signup Handler
+        signupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading(true);
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+
+            if (password.length < 6) {
+                showAlert("Password must be at least 6 characters long.", "Error");
+                showLoading(false);
+                return;
+            }
+
+            try {
+                const response = await apiRequest('signup.php', 'POST', { name, email, password });
+                if (response.status === 'success') {
+                    // Automatically log them in by setting up the app
+                    setupApp(response.data.user);
+                }
+            } catch (error) {
+                showAlert(`Signup Failed: ${error.message}`, "Error");
+            }
+            showLoading(false);
+        });
+
+        // Logout Handler
+        logoutBtn.addEventListener('click', async () => {
+            showLoading(true);
+            try {
+                await apiRequest('logout.php', 'POST');
+            } catch (error) {
+                console.error("Logout error, but logging out client-side anyway.", error);
+            }
+            // Clear client-side state
+            currentUserId = null;
+            currentUserRole = null;
+            currentUserEmail = null;
+            
+            // Clear polling intervals
+            if (queuePollInterval) clearInterval(queuePollInterval);
+            if (adminQueuePollInterval) clearInterval(adminQueuePollInterval);
+            
+            showPage('auth');
+            showAuthForm('login');
+            showLoading(false);
+        });
+
+        // --- VIEW MANAGEMENT ---
+
+        const showAppView = (role) => {
+            customerView.classList.add('hidden');
+            adminView.classList.add('hidden');
+            
+            // Clear old polling intervals
+            if (queuePollInterval) clearInterval(queuePollInterval);
+            if (adminQueuePollInterval) clearInterval(adminQueuePollInterval);
+
+            if (role === 'customer') {
+                customerView.classList.remove('hidden');
+                loadCustomerView();
+            } else if (role === 'admin') {
+                adminView.classList.remove('hidden');
+                loadAdminView();
+            }
+        };
+
+        // --- CUSTOMER VIEW FUNCTIONS ---
+
+        const loadCustomerView = () => {
+            setupTabs(customerView);
+            loadServicesForBooking();
+            loadQueue();
+            loadBookingHistory();
+            
+            // Start polling for queue updates
+            queuePollInterval = setInterval(loadQueue, 5000); // Poll every 5 seconds
+        };
+
+        // C-1: Load services for the booking form
+        const loadServicesForBooking = async () => {
+            try {
+                const response = await apiRequest('services.php');
+                const services = response.data;
+                
+                if (services.length === 0) {
+                    serviceSelectionList.innerHTML = '<p class="text-gray-400">No services available at this time.</p>';
+                    return;
+                }
+                
+                serviceSelectionList.innerHTML = ''; // Clear list
+                services.forEach((service) => {
+                    const serviceEl = document.createElement('div');
+                    // Use the service name to fetch a relevant image
+                    const imgQuery = encodeURIComponent(service.name.split(' ')[0]); // Use first word for better match
+                    const serviceImgUrl = `https://source.unsplash.com/400x300/?car,${imgQuery}`;
+
+                    serviceEl.className = 'bg-gray-700 rounded-lg shadow-lg overflow-hidden transition-all duration-300 has-[:checked]:ring-4 has-[:checked]:ring-blue-500';
+                    serviceEl.innerHTML = `
+                        <label class="cursor-pointer block">
+                            <input type="radio" name="service" value="${service.id}" data-price="${service.price}" data-name="${service.name}" class="sr-only">
+                            <img class="h-40 w-full object-cover" src="${serviceImgUrl}" alt="${service.name}" onerror="this.src='https://placehold.co/400x300/e2e8f0/94a3b8?text=Service+Image'; this.onerror=null;">
+                            <div class="p-4">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="block font-semibold text-lg text-gray-100">${service.name}</span>
+                                    <span class="block font-bold text-xl text-blue-500">${formatCurrency(service.price)}</span>
+                                </div>
+                                <p class="text-sm text-gray-300">${service.description || 'A high-quality car wash service.'}</p>
+                            </div>
+                        </label>
+                    `;
+                    serviceSelectionList.appendChild(serviceEl);
+                });
+            } catch (error) {
+                console.error("Error loading services:", error);
+                serviceSelectionList.innerHTML = `<p class="text-red-500">Error loading services: ${error.message}</p>`;
+            }
+        };
+
+        // C-2: Handle new booking submission
+        bookingForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading(true);
+            
+            const selectedService = bookingForm.querySelector('input[name="service"]:checked');
+            if (!selectedService) {
+                showAlert("Please select a service.", "Error");
+                showLoading(false);
+                return;
+            }
+
+            const bookingData = {
+                service_id: selectedService.value,
+                notes: document.getElementById('booking-notes').value || '',
+            };
+
+            try {
+                const response = await apiRequest('bookings.php', 'POST', bookingData);
+                showAlert("Booking successful! Your wash is now in the queue.", "Success");
+                bookingForm.reset();
+                // Switch to queue tab
+                customerView.querySelector('.tab-button[data-tab="queue-display-tab"]').click();
+            } catch (error) {
+                console.error("Booking Error:", error);
+                showAlert(`Booking Failed: ${error.message}`, "Error");
+            }
+            showLoading(false);
+        });
+
+        // C-3: Load live queue (pending & in-progress)
+        const loadQueue = async () => {
+             try {
+                const response = await apiRequest('queue.php');
+                const bookings = response.data;
+
+                if (bookings.length === 0) {
+                    queueLoadingMsg.textContent = 'The queue is currently empty!';
+                    queueListContainer.innerHTML = '';
+                    return;
+                }
+                
+                queueLoadingMsg.classList.add('hidden');
+                queueListContainer.innerHTML = ''; // Clear list
+                
+                let position = 1;
+                bookings.forEach((booking) => {
+                    const isUserBooking = booking.user_id == currentUserId;
+                    const statusColor = booking.status === 'in_progress' ? 'text-blue-400' : 'text-yellow-400';
+                    const statusText = booking.status === 'in_progress' ? 'In Progress' : 'Pending';
+
+                    const queueEl = document.createElement('div');
+                    queueEl.className = `p-4 rounded-lg shadow ${isUserBooking ? 'bg-blue-900 border border-blue-700' : 'bg-gray-700'}`;
+                    queueEl.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-xl font-bold ${isUserBooking ? 'text-blue-300' : 'text-gray-100'}">
+                                    Queue Position #${position}
+                                </span>
+                                ${isUserBooking ? '<span class="ml-2 text-sm font-medium text-blue-300">(Your Booking)</span>' : ''}
+                                <span class="block text-gray-300">${booking.service_name}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-semibold ${statusColor}">${statusText}</span>
+                                <span class="block text-sm text-gray-400">${formatTimestamp(booking.created_at)}</span>
+                            </div>
+                        </div>
+                    `;
+                    queueListContainer.appendChild(queueEl);
+                    position++;
+                });
+
+            } catch (error) {
+                console.error("Error loading queue:", error);
+                // Don't show alert, just update text
+                queueLoadingMsg.textContent = 'Error loading queue.';
+                queueLoadingMsg.classList.remove('hidden');
+            }
+        };
+
+        // C-4: Load user's booking history
+        const loadBookingHistory = async () => {
+            historyLoadingMsg.classList.remove('hidden');
+            try {
+                // We can add a query param to bookings.php to get only the user's history
+                const response = await apiRequest('bookings.php?user=me');
+                const bookings = response.data;
+                
+                if (bookings.length === 0) {
+                    historyLoadingMsg.textContent = 'You have no booking history.';
+                    historyListContainer.innerHTML = '';
+                    return;
+                }
+                
+                historyLoadingMsg.classList.add('hidden');
+                historyListContainer.innerHTML = ''; // Clear list
+
+                bookings.forEach((booking) => {
+                    let statusColor, statusText;
+                    switch(booking.status) {
+                        case 'completed': statusColor = 'text-green-500'; statusText = 'Completed'; break;
+                        case 'cancelled': statusColor = 'text-red-500'; statusText = 'Cancelled'; break;
+                        case 'in_progress': statusColor = 'text-blue-400'; statusText = 'In Progress'; break;
+                        default: statusColor = 'text-yellow-400'; statusText = 'Pending';
+                    }
+
+                    const historyEl = document.createElement('div');
+                    historyEl.className = 'bg-gray-700 p-4 rounded-lg shadow';
+                    historyEl.innerHTML = `
+                        <div class="flex flex-col sm:flex-row justify-between sm:items-center">
+                            <div>
+                                <span class="block text-lg font-semibold text-gray-100">${booking.service_name}</span>
+                                <span class="block text-sm text-gray-400">Booked on: ${formatTimestamp(booking.created_at)}</span>
+                                ${booking.notes ? `<p class="text-sm text-gray-300 mt-1 italic">Notes: "${booking.notes}"</p>` : ''}
+                            </div>
+                            <div class="text-left sm:text-right mt-2 sm:mt-0">
+                                <span class="block font-bold ${statusColor}">${statusText}</span>
+                                <span class="block text-gray-200">${formatCurrency(booking.service_price)}</span>
+                                ${booking.staff_assigned ? `<span class="block text-sm text-gray-400">Staff: ${booking.staff_assigned}</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                    historyListContainer.appendChild(historyEl);
+                });
+
+            } catch (error) {
+                console.error("Error loading history:", error);
+                historyLoadingMsg.textContent = `Error loading history: ${error.message}`;
+            }
+        };
+
+        // --- ADMIN VIEW FUNCTIONS ---
+
+        const loadAdminView = () => {
+            setupTabs(adminView);
+            loadAdminDashboard();
+            loadAdminQueue();
+            loadServicesMgmt();
+            
+            // Start polling for admin queue
+            adminQueuePollInterval = setInterval(loadAdminQueue, 5000); // Poll every 5 seconds
+        };
+        
+        // A-1: Load dashboard stats
+        const loadAdminDashboard = async () => {
+            try {
+                // Reports.php can also provide dashboard data
+                const response = await apiRequest('reports.php?type=dashboard');
+                const stats = response.data;
+                
+                statsPending.textContent = stats.pending || 0;
+                statsInProgress.textContent = stats.in_progress || 0;
+                statsCompletedToday.textContent = stats.completed_today || 0;
+                lucide.createIcons(); // Re-render icons for dashboard
+
+            } catch (error) {
+                console.error("Error loading dashboard stats:", error);
+                statsPending.textContent = 'E';
+                statsInProgress.textContent = 'R';
+                statsCompletedToday.textContent = 'R';
+            }
+        };
+
+        // A-2: Load admin queue
+        const loadAdminQueue = async () => {
+            try {
+                const response = await apiRequest('queue.php'); // Same endpoint as customer
+                const bookings = response.data;
+                
+                if (bookings.length === 0) {
+                    adminQueueLoadingMsg.textContent = 'No pending or in-progress washes.';
+                    adminQueueListContainer.innerHTML = '';
+                    return;
+                }
+                
+                adminQueueLoadingMsg.classList.add('hidden');
+                adminQueueListContainer.innerHTML = ''; // Clear list
+
+                bookings.forEach((booking) => {
+                    const bookingEl = document.createElement('div');
+                    bookingEl.className = 'bg-gray-700 p-4 rounded-lg shadow';
+                    bookingEl.innerHTML = `
+                        <div class="flex flex-col sm:flex-row justify-between">
+                            <div>
+                                <span class="block text-lg font-semibold text-gray-100">${booking.service_name}</span>
+                                <span class="block text-sm text-gray-300">User: ${booking.user_email}</span>
+                                <span class="block text-sm text-gray-400">Booked: ${formatTimestamp(booking.created_at)}</span>
+                                ${booking.notes ? `<p class="text-sm text-gray-300 mt-1 italic">Notes: "${booking.notes}"</p>` : ''}
+                            </div>
+                            <div class="flex-shrink-0 mt-4 sm:mt-0 sm:ml-4 flex flex-col space-y-2">
+                                ${booking.status === 'pending' ? `
+                                    <div class="flex space-x-2">
+                                        <input type="text" id="staff-name-${booking.id}" class="flex-1 w-full px-2 py-1 border-gray-500 bg-gray-600 text-white rounded-lg text-sm" placeholder="Staff Name">
+                                        <button data-action="start" data-id="${booking.id}" class="queue-action-btn w-full sm:w-auto bg-blue-600 text-white px-3 py-1 rounded-lg hover:bg-blue-700 text-sm">Start Wash</button>
+                                    </div>
+                                    <button data-action="cancel" data-id="${booking.id}" class="queue-action-btn w-full sm:w-auto bg-gray-500 text-white px-3 py-1 rounded-lg hover:bg-gray-600 text-sm">Cancel</button>
+                                ` : ''}
+                                
+                                ${booking.status === 'in_progress' ? `
+                                    <p class="text-sm text-gray-300">Staff: <span class="font-medium">${booking.staff_assigned}</span></p>
+                                    <button data-action="complete" data-id="${booking.id}" class="queue-action-btn w-full sm:w-auto bg-green-600 text-white px-3 py-1 rounded-lg hover:bg-green-700 text-sm">Mark as Complete</button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                    adminQueueListContainer.appendChild(bookingEl);
+                });
+
+            } catch (error) {
+                console.error("Error loading admin queue:", error);
+                adminQueueLoadingMsg.textContent = 'Error loading queue.';
+                adminQueueLoadingMsg.classList.remove('hidden');
+            }
+        };
+
+        // A-3: Handle queue action buttons (delegated listener)
+        adminQueueListContainer.addEventListener('click', async (e) => {
+            if (!e.target.classList.contains('queue-action-btn')) return;
+
+            const button = e.target;
+            const action = button.dataset.action;
+            const id = button.dataset.id;
+
+            let updateData = {
+                booking_id: id,
+                status: null
+            };
+            
+            if (action === 'start') {
+                const staffNameInput = document.getElementById(`staff-name-${id}`);
+                const staffName = staffNameInput.value.trim();
+                if (!staffName) {
+                    showAlert("Please enter a staff name.", "Error");
+                    return;
+                }
+                updateData.status = 'in_progress';
+                updateData.staff_assigned = staffName;
+            } else if (action === 'complete') {
+                updateData.status = 'completed';
+            } else if (action === 'cancel') {
+                updateData.status = 'cancelled';
+            }
+
+            showLoading(true);
+            try {
+                // Bookings.php will handle 'PUT' for updates
+                await apiRequest('bookings.php', 'PUT', updateData);
+                showAlert(`Booking status updated to '${action}'.`, "Success");
+                loadAdminQueue(); // Manually refresh queue list immediately
+            } catch (error) {
+                console.error("Queue Action Error:", error);
+                showAlert(`Failed to update booking: ${error.message}`, "Error");
+            }
+            showLoading(false);
+        });
+        
+        // A-4: Load and manage services
+        const loadServicesMgmt = async () => {
+            serviceListLoadingMsg.classList.remove('hidden');
+            try {
+                const response = await apiRequest('services.php');
+                const services = response.data;
+                
+                if (services.length === 0) {
+                    serviceListLoadingMsg.textContent = 'No services found. Add one to get started.';
+                    serviceListContainer.innerHTML = '';
+                    return;
+                }
+
+                serviceListLoadingMsg.classList.add('hidden');
+                serviceListContainer.innerHTML = '';
+                
+                services.forEach(service => {
+                    const serviceEl = document.createElement('div');
+                    serviceEl.className = 'bg-gray-700 p-4 rounded-lg shadow flex justify-between items-center';
+                    serviceEl.innerHTML = `
+                        <div>
+                            <span class="block font-semibold text-gray-100">${service.name}</span>
+                            <span class="block text-sm text-gray-300">${service.description || ''}</span>
+                            <span class="block font-medium text-blue-500 mt-1">${formatCurrency(service.price)}</span>
+                        </div>
+                        <div class="flex-shrink-0 flex space-x-2">
+                            <button data-id="${service.id}" data-name="${service.name}" data-price="${service.price}" data-description="${service.description || ''}" class="edit-service-btn text-blue-400 hover:text-blue-300">
+                                <i data-lucide="edit-2" class="w-5 h-5 pointer-events-none"></i>
+                            </button>
+                            <button data-id="${service.id}" class="delete-service-btn text-red-500 hover:text-red-400">
+                                <i data-lucide="trash-2" class="w-5 h-5 pointer-events-none"></i>
+                            </button>
+                        </div>
+                    `;
+                    serviceListContainer.appendChild(serviceEl);
+                });
+                lucide.createIcons(); // Re-render icons
+
+            } catch (error) {
+                console.error("Error loading services for admin:", error);
+                serviceListLoadingMsg.textContent = `Error loading services: ${error.message}`;
+            }
+        };
+        
+        // A-5: Handle service form submission (Add/Edit)
+        serviceForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading(true);
+
+            const serviceId = serviceIdInput.value;
+            const serviceData = {
+                name: serviceNameInput.value,
+                price: parseFloat(servicePriceInput.value),
+                description: serviceDescriptionInput.value
+            };
+
+            try {
+                if (serviceId) {
+                    // Update existing service
+                    serviceData.id = serviceId;
+                    await apiRequest('services.php', 'PUT', serviceData);
+                    showAlert("Service updated successfully!", "Success");
+                } else {
+                    // Add new service
+                    await apiRequest('services.php', 'POST', serviceData);
+                    showAlert("Service added successfully!", "Success");
+                }
+                resetServiceForm();
+                loadServicesMgmt(); // Refresh the list
+            } catch (error) {
+                console.error("Service Save Error:", error);
+                showAlert(`Failed to save service: ${error.message}`, "Error");
+            }
+            showLoading(false);
+        });
+
+        const resetServiceForm = () => {
+            serviceForm.reset();
+            serviceIdInput.value = '';
+            serviceFormTitle.textContent = 'Add New Service';
+            serviceFormCancelBtn.classList.add('hidden');
+        };
+
+        serviceFormCancelBtn.onclick = resetServiceForm;
+
+        // A-6: Handle service Edit/Delete buttons (delegated)
+        serviceListContainer.addEventListener('click', async (e) => {
+            const button = e.target.closest('button');
+            if (!button) return;
+
+            const serviceId = button.dataset.id;
+            if (!serviceId) return;
+
+            if (button.classList.contains('edit-service-btn')) {
+                // Load data into form for editing
+                serviceIdInput.value = serviceId;
+                serviceNameInput.value = button.dataset.name;
+                servicePriceInput.value = button.dataset.price;
+                serviceDescriptionInput.value = button.dataset.description;
+                serviceFormTitle.textContent = 'Edit Service';
+                serviceFormCancelBtn.classList.remove('hidden');
+                serviceNameInput.focus();
+
+            } else if (button.classList.contains('delete-service-btn')) {
+                // Use custom alert for confirmation
+                showAlert("Are you sure you want to delete this service? This cannot be undone.", "Confirm Delete");
+                
+                const okListener = async () => {
+                    hideAlert();
+                    showLoading(true);
+                    try {
+                        await apiRequest('services.php', 'DELETE', { id: serviceId });
+                        showAlert("Service deleted successfully.", "Success");
+                        loadServicesMgmt(); // Refresh list
+                    } catch (error) {
+                        console.error("Delete Service Error:", error);
+                        showAlert(`Failed to delete service: ${error.message}`, "Error");
+                    }
+                    showLoading(false);
+                    alertOkBtn.removeEventListener('click', okListener); // Clean up
+                    alertOkBtn.onclick = hideAlert; // Reset to default
+                };
+                
+                alertOkBtn.removeEventListener('click', hideAlert);
+                alertOkBtn.addEventListener('click', okListener, { once: true });
+            }
+        });
+
+        // A-7: Load admin reports
+        const loadAdminReports = async () => {
+            try {
+                const response = await apiRequest('reports.php?type=full');
+                const reports = response.data;
+                
+                // Populate stats
+                reportTotalRevenue.textContent = formatCurrency(reports.total_revenue_today || 0);
+                reportTotalWashes.textContent = reports.total_washes_today || 0;
+                
+                // Populate Staff Table
+                if (reports.staff_performance && reports.staff_performance.length > 0) {
+                    staffPerformanceTableBody.innerHTML = reports.staff_performance.map(staff => `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-100">${staff.staff_assigned}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">${staff.washes_completed}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    staffPerformanceTableBody.innerHTML = '<tr><td colspan="2" class="px-6 py-4 text-gray-400">No staff activity today.</td></tr>';
+                }
+                
+                // Populate Completed Bookings Table
+                if (reports.completed_bookings_today && reports.completed_bookings_today.length > 0) {
+                    completedBookingsTableBody.innerHTML = reports.completed_bookings_today.map(booking => `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">${formatTimestamp(booking.completed_at)}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-100">${booking.service_name}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">${formatCurrency(booking.service_price)}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">${booking.staff_assigned}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    completedBookingsTableBody.innerHTML = '<tr><td colspan="4" class="px-6 py-4 text-gray-400">No completed bookings today.</td></tr>';
+                }
+
+            } catch (error) {
+                console.error("Error loading reports:", error);
+                reportTotalRevenue.textContent = 'Error';
+                reportTotalWashes.textContent = 'Error';
+                staffPerformanceTableBody.innerHTML = `<tr><td colspan="2" class="px-6 py-4 text-red-500">Error loading data: ${error.message}</td></tr>`;
+                completedBookingsTableBody.innerHTML = `<tr><td colspan="4" class="px-6 py-4 text-red-500">Error loading data: ${error.message}</td></tr>`;
+            }
+        };
+        
+        // --- GEMINI API FUNCTION ---
+        
+        /**
+         * Calls the Gemini API to generate a service description.
+         */
+        const callGeminiAPI = async (serviceName) => {
+            const apiKey = ""; // Leave blank, will be provided by environment
+            const apiUrl = `https://generativelace.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            const systemPrompt = "Act as a marketing copywriter for a car wash. Write a concise, one-sentence compelling description for the given service name. The description should be 15 words or less and sound professional and appealing.";
+            const userQuery = `Service Name: "${serviceName}"`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            showLoading(true);
+            try {
+                // Implement exponential backoff for retries
+                let response;
+                let retries = 0;
+                let delay = 1000;
+                const maxRetries = 5;
+                
+                while (retries < maxRetries) {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        break; // Success
+                    }
+
+                    if (response.status === 429 || response.status >= 500) {
+                        // Throttling or server error, wait and retry
+                        retries++;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; // Exponential backoff
+                    } else {
+                        // Other client error (e.g., 400), don't retry
+                        throw new Error(`API request failed with status ${response.status}: ${await response.text()}`);
+                    }
+                }
+
+                if (!response.ok) {
+                    throw new Error(`API request failed after ${maxRetries} retries.`);
+                }
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                const text = candidate?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    // Clean up the text (remove quotes if AI added them)
+                    return text.trim().replace(/^"|"$/g, '');
+                } else {
+                    throw new Error("No text content returned from API.");
+                }
+            } catch (error) {
+                console.error('Gemini API Error:', error);
+                showAlert(`Failed to generate description: ${error.message}`, "Error");
+                return null; // Return null on failure
+            } finally {
+                showLoading(false);
+            }
+        };
+        
+        // --- GEMINI EVENT LISTENER ---
+        generateDescBtn.addEventListener('click', async () => {
+            const serviceName = serviceNameInput.value.trim();
+            if (!serviceName) {
+                showAlert("Please enter a Service Name first.", "Error");
+                return;
+            }
+            
+            const description = await callGeminiAPI(serviceName);
+            if (description) {
+                serviceDescriptionInput.value = description;
+            }
+        });
+
+
+        // --- INITIALIZE THE APP ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons(); // Initial icon render
+            checkSession(); // Check for existing PHP session
+        });
+
+    </script>
+</body>
+</html>
